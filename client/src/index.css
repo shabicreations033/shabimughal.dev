@@ -1196,22 +1196,23 @@ section {
   position: relative;
   z-index: 1;
 }
+/* On hover the card's text steps aside and the cover shows at full brightness. */
 .project-card:hover .p-index,
 .project-card:hover .p-title,
 .project-card:hover .p-tags {
-  color: var(--bg);
+  opacity: 0;
 }
 .project-card .p-index {
   font-size: 0.875rem;
   color: var(--ink-faint);
-  transition: color 0.4s var(--ease-soft);
+  transition: opacity 0.3s var(--ease-soft);
 }
 .project-card .p-title {
   font-size: var(--fs-h3);
   font-weight: var(--fw-heading);
   letter-spacing: -0.02em;
   margin: 1.25rem 0 0.75rem;
-  transition: color 0.4s var(--ease-soft);
+  transition: opacity 0.3s var(--ease-soft);
 }
 .project-card .p-tags {
   display: flex;
@@ -1219,7 +1220,7 @@ section {
   flex-wrap: wrap;
   font-size: 0.8125rem;
   color: var(--ink-soft);
-  transition: color 0.4s var(--ease-soft);
+  transition: opacity 0.3s var(--ease-soft);
 }
 .project-card .p-arrow {
   align-self: flex-end;
@@ -1237,8 +1238,9 @@ section {
 }
 .project-card:hover .p-arrow {
   transform: rotate(45deg);
-  background: var(--bg);
-  border-color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 /* ===================== Project coverflow (3D tilted card marquee) ===================== */
@@ -2035,6 +2037,21 @@ section {
   box-shadow: var(--lift-shadow);
   z-index: 2;
 }
+/* Dark theme: a black drop shadow cannot show on a near-black page, so the hover lights the card instead:
+   a lifted surface fill, a thin accent edge and a soft accent glow. */
+[data-theme="dark"] .service-card {
+  transition: transform 0.45s var(--ease-soft), box-shadow 0.45s var(--ease-soft), background-color 0.45s var(--ease-soft);
+}
+[data-theme="dark"] .service-card:hover {
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent),
+    0 14px 36px color-mix(in srgb, var(--accent) 11%, transparent);
+}
+[data-theme="dark"] .service-card:hover .service-tags span {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--ink);
+}
 .service-card .s-index {
   font-size: 0.875rem;
   color: var(--ink-faint);
@@ -2447,7 +2464,7 @@ section {
   height: 100%;
   object-fit: cover;
 }
-/* Home cards: on hover the dark panel now shows the project's cover under a dark scrim, so the light text stays readable. */
+/* Home cards: on hover the panel shows the project's cover at full brightness; the title and tags fade out. */
 .project-card .thumb {
   background-color: var(--ink);
 }
@@ -2458,17 +2475,15 @@ section {
   object-fit: cover;
 }
 .project-card .thumb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(5, 5, 32, 0.72);
+  display: none;
 }
-/* Projects page strip: same treatment on hover. */
+/* Projects page strip: same treatment on hover. The name fades out and the cover shows at full brightness. */
 .coverflow-card.has-cover:hover {
   background-color: var(--ink);
-  background-image: linear-gradient(rgba(5, 5, 32, 0.68), rgba(5, 5, 32, 0.68)), var(--cover);
+  background-image: var(--cover);
   background-size: cover;
   background-position: center;
+  color: transparent;
 }
 
 /* ===================== Smooth caret (SmoothInput.jsx) ===================== */

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import useReveal from '../hooks/useReveal';
 
 // Testimonials: shows up to three at a time (two on tablets, one on phones). The previous / next
 // buttons, the arrow keys and a swipe all slide the row by one card; the row glides with the same
 // easing as the rest of the site and the cards that leave the window fade out. Nothing loops:
 // the buttons dim at either end. Styles: `.tslider-*` in index.css.
+
+const AUTOPLAY_MS = 4500;
 
 function perView() {
   if (typeof window === 'undefined' || !window.matchMedia) return 3;
@@ -17,6 +20,9 @@ export default function TestimonialSlider({ items }) {
   const [per, setPer] = useState(perView);
   const [index, setIndex] = useState(0);
   const drag = useRef(null);
+  const [rootRef, inView] = useReveal();
+  const [hold, setHold] = useState(false); // hover / keyboard focus / touch pauses autoplay
+  const [tabVisible, setTabVisible] = useState(true);
   const max = Math.max(0, n - per);
 
   useEffect(() => {
@@ -28,6 +34,22 @@ export default function TestimonialSlider({ items }) {
   useEffect(() => {
     setIndex((i) => Math.min(i, max));
   }, [max]);
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  // Autoplay: glide one card at a time, and after the last position glide back to the first. A fresh
+  // timer starts after every move, so a manual click restarts the countdown. Paused while the visitor
+  // hovers, focuses or touches the slider, while the tab is hidden, and for reduced-motion visitors.
+  useEffect(() => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!inView || hold || !tabVisible || reduced || max === 0) return undefined;
+    const id = setTimeout(() => setIndex((i) => (i >= max ? 0 : i + 1)), AUTOPLAY_MS);
+    return () => clearTimeout(id);
+  }, [index, inView, hold, tabVisible, max]);
 
   const go = useCallback((d) => setIndex((i) => Math.min(max, Math.max(0, i + d))), [max]);
 
@@ -52,7 +74,17 @@ export default function TestimonialSlider({ items }) {
   const to = Math.min(n, index + per);
 
   return (
-    <div className="tslider" style={{ '--per': per, '--i': index }}>
+    <div
+      ref={rootRef}
+      className="tslider"
+      style={{ '--per': per, '--i': index }}
+      onMouseEnter={() => setHold(true)}
+      onMouseLeave={() => setHold(false)}
+      onFocus={() => setHold(true)}
+      onBlur={() => setHold(false)}
+      onTouchStart={() => setHold(true)}
+      onTouchEnd={() => setHold(false)}
+    >
       <div
         className="tslider-viewport"
         role="region"

@@ -12,7 +12,7 @@ import useReveal from '../hooks/useReveal';
 // with the arrow keys and with swipes. Reduced-motion visitors get a plain cross-fade, no autoplay.
 // Content comes from profile.certifications (see data/profile.js).
 
-const AUTOPLAY_MS = 5600;
+const AUTOPLAY_MS = 3500;
 
 // Where a certificate's link goes and what it says: its verify page if one is set, otherwise the PDF copy.
 export function certLink(c) {
