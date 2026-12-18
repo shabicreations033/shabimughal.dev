@@ -4,9 +4,10 @@ import Seo from '../components/Seo';
 import { pageGraph } from '../lib/schema';
 import Reveal from '../components/Reveal';
 import Mask from '../components/Mask';
+import ProjectIndex from '../components/ProjectIndex';
 import { coverFor, coverThumb } from '../data/covers';
 
-// Short display names for the coverflow strip — full titles are too long to
+// Short display names for the coverflow strip. Full titles are too long to
 // read comfortably on a small tilted card, so each project gets a shorter tag.
 const SHORT_NAMES = {
   'taskpoint-labour-marketplace': 'TaskPoint',
@@ -60,18 +61,7 @@ export default function Projects() {
           </Reveal>
         )}
 
-        {(
-          <Reveal as="div" className="stagger">
-            {projects.map((p, i) => (
-              <Link key={p.slug} to={`/projects/${p.slug}`} className="project-row">
-                <span className="r-index">{String(i + 1).padStart(2, '0')}</span>
-                <span className="r-title">{p.title}</span>
-                <span className="r-tag">{p.category.join(' · ')}</span>
-                <span className="r-year">{p.year || '—'}</span>
-              </Link>
-            ))}
-          </Reveal>
-        )}
+        <ProjectIndex />
       </section>
 
       <Reveal as="section" className="cta-band wrap">
