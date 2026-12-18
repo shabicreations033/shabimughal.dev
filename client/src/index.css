@@ -3968,3 +3968,164 @@ html.has-custom-cursor textarea {
 main:focus {
   outline: none;
 }
+
+/* ===================== Project page: case-study sections ===================== */
+.pd-title--lead {
+  margin-bottom: 1.25rem;
+}
+.pd-lead {
+  max-width: 52ch;
+  margin: 0 0 2.5rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+/* Each section: a sticky numbered label on the left, the text on the right, a hairline above. */
+.pd-section-wrap {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.pd-section {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 4rem;
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.pd-section-label {
+  align-self: start;
+  position: sticky;
+  top: 6.5rem;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--fw-heading);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pd-section-label span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.pd-section-body p {
+  margin: 0 0 1.25rem;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+.pd-section-body p:last-child {
+  margin-bottom: 0;
+}
+.pd-section-body .pd-tech {
+  margin: 0 0 1.25rem;
+}
+.pd-section-body .pd-note {
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+.pd-ps-section {
+  padding-bottom: 3.5rem;
+}
+/* Source / live link strip near the end of the page */
+.pd-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 3.5rem 0 1.5rem;
+}
+.pd-source-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.pd-source p {
+  margin: 0.375rem 0 0;
+  color: var(--ink-soft);
+}
+@media (max-width: 800px) {
+  .pd-section {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 2.5rem 0;
+  }
+  .pd-section-label {
+    position: static;
+  }
+  .pd-source {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+}
+
+/* ===================== Tech stack rows (About) ===================== */
+.stack {
+  border-top: 1px solid var(--line);
+}
+.stack-row {
+  display: grid;
+  grid-template-columns: minmax(11rem, 0.7fr) 1.6fr auto;
+  gap: 1.5rem 3rem;
+  align-items: baseline;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.stack-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--fw-heading);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.stack-label span {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.stack-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stack-items li {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  transition: border-color 0.3s var(--ease-soft), color 0.3s var(--ease-soft);
+}
+.stack-row:hover .stack-items li { border-color: var(--line-strong, var(--line)); }
+.stack-items li:hover { border-color: var(--ink); color: var(--ink); }
+.stack-count {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 768px) {
+  .stack-row { grid-template-columns: 1fr; gap: 0.875rem; padding: 1.25rem 0; }
+  .stack-count { display: none; }
+}

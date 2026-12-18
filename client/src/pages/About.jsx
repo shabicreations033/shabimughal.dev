@@ -5,6 +5,7 @@ import Reveal from '../components/Reveal';
 import Mask from '../components/Mask';
 import { certLink } from '../components/CertCarousel';
 import profile from '../data/profile';
+import TechStack from '../components/TechStack';
 
 const LANGUAGE_ICONS = {
   JavaScript: 'javascript',
@@ -29,17 +30,7 @@ function TechIcon({ name }) {
   return <img src={`/icons/${slug}.png`} alt="" aria-hidden="true" className="lang-float-icon" loading="lazy" decoding="async" />;
 }
 
-const skillGroups = [
-  { label: 'Frontend', items: profile.skills.frontend },
-  { label: 'Backend', items: profile.skills.backend },
-  { label: 'Database', items: profile.skills.database },
-  { label: 'Firebase', items: profile.skills.firebase },
-  { label: 'APIs & Services', items: profile.skills.apis },
-  { label: 'Mobile', items: profile.skills.mobile },
-  { label: 'Tools', items: profile.skills.tools },
-];
-
-// Combined, deduplicated list for the floating marquee — languages plus
+// Combined, deduplicated list for the floating marquee: languages plus
 // the frontend/backend/database/mobile stack, matching the reference image.
 const MARQUEE_ITEMS = [...new Set([
   ...profile.skills.languages,
@@ -108,18 +99,7 @@ export default function About() {
           </div>
         </Reveal>
 
-        <Reveal as="div" className="split-block" style={{ gridTemplateColumns: '1fr 1fr 1fr', gap: '32px' }}>
-          {skillGroups.map((group) => (
-            <div key={group.label}>
-              <h3 className="about-label" style={{ color: 'var(--ink-faint)', margin: '0 0 12px' }}>{group.label}</h3>
-              <ul className="tool-list" style={{ gridTemplateColumns: '1fr' }}>
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Reveal>
+        <TechStack />
       </section>
 
       <section className="wrap">

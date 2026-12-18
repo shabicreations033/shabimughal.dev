@@ -9,6 +9,30 @@ import metaDescriptions from '../data/metaDescriptions';
 import { galleryFor } from '../data/gallery';
 import ProjectGallery from '../components/ProjectGallery';
 
+// Long case-study text reads better in short paragraphs: group sentences two at a time.
+function paragraphs(text, per = 2) {
+  if (!text) return [];
+  const sentences = text.trim().split(/(?<=[.!?])\s+(?=[A-Z“"])/);
+  const out = [];
+  for (let i = 0; i < sentences.length; i += per) out.push(sentences.slice(i, i + per).join(' '));
+  return out;
+}
+
+// One numbered section of the case study: a sticky label on the left, the content on the right.
+function Section({ n, label, children }) {
+  return (
+    <Reveal as="section" className="wrap pd-section-wrap">
+      <div className="pd-section">
+        <p className="pd-section-label">
+          <span>{n}</span>
+          {label}
+        </p>
+        <div className="pd-section-body">{children}</div>
+      </div>
+    </Reveal>
+  );
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams();
   const project = getProjectBySlug(slug);
@@ -24,6 +48,8 @@ export default function ProjectDetail() {
         </Link>
       </div>
     );
+
+  const isGit = /github\.com/i.test(project.liveLink || '');
 
   return (
     <>
@@ -41,13 +67,18 @@ export default function ProjectDetail() {
         <Reveal as="p" className="eyebrow-plain">
           Case study
         </Reveal>
-        <Reveal as="h1" className="pd-title">
+        <Reveal as="h1" className="pd-title pd-title--lead">
           <Mask>{project.title}</Mask>
         </Reveal>
+        {project.shortDescription && (
+          <Reveal as="p" className="pd-lead">
+            {project.shortDescription}
+          </Reveal>
+        )}
         <Reveal as="dl" className="pd-meta">
           <div>
             <dt>Client</dt>
-            <dd>{project.client || '—'}</dd>
+            <dd>{project.client || 'Not listed'}</dd>
           </div>
           <div>
             <dt>Category</dt>
@@ -55,17 +86,17 @@ export default function ProjectDetail() {
           </div>
           <div>
             <dt>Year</dt>
-            <dd>{project.year || '—'}</dd>
+            <dd>{project.year || 'Not listed'}</dd>
           </div>
           <div>
-            <dt>Live link</dt>
+            <dt>{isGit ? 'Source code' : 'Live link'}</dt>
             <dd>
               {project.liveLink ? (
                 <a href={project.liveLink} target="_blank" rel="noreferrer">
-                  View ↗
+                  {isGit ? 'GitHub ↗' : 'View ↗'}
                 </a>
               ) : (
-                '—'
+                'Not listed'
               )}
             </dd>
           </div>
@@ -93,25 +124,13 @@ export default function ProjectDetail() {
             <div className="grayscale-fill" />
           )}
         </Reveal>
-        <Reveal as="div" className="pd-body">
-          <div>
-            <h3>Overview</h3>
-            <p>{project.overview}</p>
-            <h3>Approach</h3>
-            <p>{project.approach}</p>
-          </div>
-          <div>
-            <h3>Outcome</h3>
-            <p>{project.outcome}</p>
-            <h3>Technologies</h3>
-            <div className="pd-tech">
-              {project.technologies.map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-          </div>
-        </Reveal>
       </section>
+
+      <Section n="01" label="Overview">
+        {paragraphs(project.overview).map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </Section>
 
       {(project.problem || project.solution) && (
         <section className="wrap pd-ps-section" style={{ paddingTop: 0 }}>
@@ -134,7 +153,42 @@ export default function ProjectDetail() {
         </section>
       )}
 
+      <Section n="02" label="Approach">
+        {paragraphs(project.approach).map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </Section>
+
+      <Section n="03" label="Technologies">
+        <div className="pd-tech">
+          {project.technologies.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+        <p className="pd-note">{project.technologies.length} tools, libraries and services</p>
+      </Section>
+
+      <Section n="04" label="Outcome">
+        {paragraphs(project.outcome).map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+      </Section>
+
       {galleryFor(project) && <ProjectGallery gallery={galleryFor(project)} projectTitle={project.title} />}
+
+      {project.liveLink && (
+        <Reveal as="section" className="wrap pd-section-wrap">
+          <div className="pd-source">
+            <div>
+              <span className="pd-source-label">{isGit ? 'Source code' : 'Live project'}</span>
+              <p>{isGit ? 'Browse the code for this project on GitHub.' : 'Open the live project in a new tab.'}</p>
+            </div>
+            <a className="cta-btn" href={project.liveLink} target="_blank" rel="noreferrer">
+              {isGit ? 'View on GitHub ↗' : 'Visit project ↗'}
+            </a>
+          </div>
+        </Reveal>
+      )}
 
       <section className="wrap">
         <div className="pd-nav">
@@ -152,6 +206,19 @@ export default function ProjectDetail() {
           )}
         </div>
       </section>
+
+      <Reveal as="section" className="cta-band wrap">
+        <h2>
+          <Mask>
+            Interested in
+            <br />
+            working together?
+          </Mask>
+        </h2>
+        <Link to="/contact" className="cta-btn">
+          Let's talk →
+        </Link>
+      </Reveal>
     </>
   );
 }
