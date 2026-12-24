@@ -528,58 +528,6 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *)::after {
   right: 0;
 }
 
-/* ===================== Mobile nav drawer ===================== */
-.mobile-nav {
-  position: fixed;
-  inset: 4.5rem 0 0 0;
-  background: var(--bg);
-  z-index: 90;
-  transform: translateY(-8px);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.4s var(--ease-soft),
-    transform 0.4s var(--ease-soft);
-  display: none;
-}
-.mobile-nav.is-open {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-.mobile-nav ul {
-  display: flex;
-  flex-direction: column;
-  padding: 2rem var(--gutter);
-  gap: 0.25rem;
-}
-.mobile-nav a {
-  display: block;
-  font-size: 1.875rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-faint);
-  transition:
-    color 0.3s var(--ease-soft),
-    padding-left 0.35s var(--ease-soft),
-    border-color 0.3s var(--ease-soft);
-}
-.mobile-nav a:hover,
-.mobile-nav a.active {
-  color: var(--ink);
-  padding-left: 0.75rem;
-  border-bottom-color: var(--ink);
-}
-.mobile-nav a:active {
-  padding-left: 1.125rem;
-}
-@media (max-width: 980px) {
-  .mobile-nav {
-    display: block;
-  }
-}
 
 /* ===================== Hero ===================== */
 .hero {
@@ -1624,22 +1572,6 @@ section {
   width: 0.875rem;
   height: 0.875rem;
 }
-.mobile-nav .mobile-nav-resume {
-  padding-top: 1.5rem;
-}
-.mobile-nav .resume-link {
-  display: inline-flex;
-  font-size: 0.9375rem;
-  padding: 0.625rem 1.125rem;
-  color: var(--ink);
-  border: 1px solid var(--ink);
-}
-.mobile-nav .resume-link:hover,
-.mobile-nav .resume-link:active {
-  padding: 0.625rem 1.125rem;
-  color: var(--bg);
-  border-color: var(--ink);
-}
 @media (max-width: 980px) {
   .site-header-actions .resume-link {
     display: none;
@@ -1975,9 +1907,6 @@ section {
 @media (max-width: 768px) {
   .site-header-bar {
     height: 3.75rem;
-  }
-  .mobile-nav {
-    inset: 4.25rem 0 0 0;
   }
   .project-card {
     padding: 1.75rem;
@@ -3710,14 +3639,6 @@ html.has-custom-cursor textarea {
     font-size: clamp(2.25rem, 8vw, 4rem);
   }
 }
-@media (min-width: 701px) and (max-width: 980px) {
-  .nav-links { display: flex; gap: 0.125rem; }
-  .logo-text { display: none; }
-  .nav-toggle { display: none; }
-  .mobile-nav { display: none; }
-  .site-header-actions { gap: 0.625rem; }
-  .site-header-actions .resume-link--header { padding-left: 0.75rem; padding-right: 0.75rem; }
-}
 
 @media (max-width: 600px) {
   .site-header-actions .hero-social,
@@ -4293,21 +4214,189 @@ main:focus {
   .pl-more-in { transition: none; }
 }
 
-/* ===================== Mobile menu: scroll lock, hidden links when closed, close icon ===================== */
+/* ===================== Mobile and tablet menu (up to 980px): top sheet + looping name ===================== */
 html.nav-open {
   overflow: hidden;
 }
-/* Closed menu links must not be reachable by keyboard; visibility flips after the fade-out ends. */
 .mobile-nav {
-  visibility: hidden;
-  transition:
-    opacity 0.4s var(--ease-soft),
-    transform 0.4s var(--ease-soft),
-    visibility 0s linear 0.4s;
+  display: none;
 }
-.mobile-nav.is-open {
-  visibility: visible;
-  transition-delay: 0s;
+@media (max-width: 980px) {
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    padding: 0.5rem;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    /* Closed links must not be reachable by keyboard; visibility flips after the fade-out ends. */
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease-soft),
+      visibility 0s linear 0.45s;
+  }
+  .mobile-nav.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+.mobile-nav-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem var(--gutter) 2.5rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1.25rem 3rem -1.5rem rgba(0, 0, 0, 0.35);
+  transform: translateY(-1.5rem);
+  transition: transform 0.55s var(--ease);
+}
+.mobile-nav.is-open .mobile-nav-panel {
+  transform: translateY(0);
+}
+.mobile-nav-close {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.75rem 0 0.5rem;
+  min-height: var(--tap, 2.75rem);
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.mobile-nav-handle {
+  display: block;
+  width: min(60%, 12rem);
+  height: 3px;
+  background: var(--ink);
+  transition: width 0.4s var(--ease-soft);
+}
+.mobile-nav-close:hover .mobile-nav-handle {
+  width: min(70%, 14rem);
+}
+.mobile-nav-close-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.mobile-nav ul {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding: clamp(1.75rem, 6vh, 3rem) 0 0;
+}
+.mobile-nav ul a {
+  display: block;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-faint);
+  transition: color 0.3s var(--ease-soft);
+}
+.mobile-nav ul a:hover,
+.mobile-nav ul a.active {
+  color: var(--ink);
+}
+.mobile-nav ul li {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.5s var(--ease-soft),
+    transform 0.6s var(--ease);
+}
+.mobile-nav.is-open ul li {
+  opacity: 1;
+  transform: none;
+}
+.mobile-nav.is-open ul li:nth-child(1) { transition-delay: 0.12s; }
+.mobile-nav.is-open ul li:nth-child(2) { transition-delay: 0.18s; }
+.mobile-nav.is-open ul li:nth-child(3) { transition-delay: 0.24s; }
+.mobile-nav.is-open ul li:nth-child(4) { transition-delay: 0.3s; }
+.mobile-nav .mobile-nav-resume {
+  padding-top: 2rem;
+}
+.mobile-nav .resume-link {
+  display: inline-flex;
+  font-size: 0.9375rem;
+  padding: 0.625rem 1.125rem;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.mobile-nav .resume-link:hover,
+.mobile-nav .resume-link:active {
+  padding: 0.625rem 1.125rem;
+  color: var(--bg);
+  border-color: var(--ink);
+}
+/* The name loops right to left under the sheet, like the watermark behind the hero portrait. */
+.mobile-nav-ghost {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  padding-top: clamp(1rem, 4vh, 2.5rem);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.mobile-nav-ghost-track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  animation: heroWatermarkMarquee 30s linear infinite;
+}
+.mobile-nav-ghost-track span {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(5rem, 24vw, 11rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.08;
+  white-space: nowrap;
+}
+.mobile-nav-ghost-dot {
+  opacity: 0.5;
+  padding: 0 0.5rem;
+}
+@media (max-height: 520px) {
+  .mobile-nav-ghost { display: none; }
+  .mobile-nav ul { padding-top: 0.5rem; }
+  .mobile-nav ul a { font-size: 1.75rem; }
+  .mobile-nav .mobile-nav-resume { padding-top: 1rem; }
+  .mobile-nav-panel { padding-bottom: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav,
+  .mobile-nav-panel,
+  .mobile-nav ul li { transition: none; transform: none; }
+  .mobile-nav ul li { opacity: 1; }
+  .mobile-nav-ghost-track { animation: none; }
 }
 .nav-toggle[aria-expanded="true"] span {
   background: transparent;
