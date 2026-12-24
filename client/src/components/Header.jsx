@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import SocialIcons from './SocialIcons';
 import ThemeToggle from './ThemeToggle';
@@ -13,6 +13,30 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef(null);
+
+  // While the menu is open: lock page scroll, close on Escape (focus goes back to the button) and
+  // close again if the window grows wide enough to show the full navigation.
+  useEffect(() => {
+    if (!open) return undefined;
+    document.documentElement.classList.add('nav-open');
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const wide = window.matchMedia('(min-width: 981px)');
+    const onWide = (e) => {
+      if (e.matches) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => {
+      document.documentElement.classList.remove('nav-open');
+      document.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+    };
+  }, [open]);
 
   return (
     <>
@@ -37,9 +61,11 @@ export default function Header() {
             <ThemeToggle />
 
             <button
+              ref={toggleRef}
               className="nav-toggle"
-              aria-label="Open menu"
+              aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
+              aria-controls="mobile-nav"
               onClick={() => setOpen((o) => !o)}
             >
               <span />
@@ -48,7 +74,7 @@ export default function Header() {
         </div>
       </header>
 
-      <nav className={`mobile-nav ${open ? 'is-open' : ''}`}>
+      <nav id="mobile-nav" aria-label="Mobile" className={`mobile-nav ${open ? 'is-open' : ''}`}>
         <ul>
           {links.map((l) => (
             <li key={l.to}>
