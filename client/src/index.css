@@ -522,6 +522,11 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *)::after {
 .nav-toggle span::after {
   top: 0.5rem;
 }
+.nav-toggle span::before,
+.nav-toggle span::after {
+  left: 0;
+  right: 0;
+}
 
 /* ===================== Mobile nav drawer ===================== */
 .mobile-nav {
